@@ -447,18 +447,21 @@ const TBR={
  7:{wd1:"50 min",wd2:"60 min",lr:"2 hrs"},
  8:{wd1:"60 min",wd2:"60 min",lr:"2 hrs",note:"Divide into 2 × 60 min — aim for even splits",bull:"Bull Session 2 · Nov 22"},
  9:{wd1:"Rest or XTrain",wd2:"60 min",lr:"2 hrs 30 min",note:"Divide into 2 × 75 min — even splits"},
- 10:{wd1:"60 min",wd2:"50 min",lr:"1 hr 30 min",bull:"Bull Session 3 · Dec 5",
-   star:"👥 BULL SESSION 3 is SATURDAY Dec 5 — the long run moves to Saturday this week and Sunday becomes full rest."},
- 11:{wd1:"Rest or XTrain",wd2:"60 min",lr:"2 hrs 40 min"},
- 12:{wd1:"70 min",wd2:"50 min",lr:"1 hr 30 min"},
- 13:{wd1:"Rest or XTrain",wd2:"75 min",lr:"3 hrs 15 min or min 25 km",note:"Divide into 2 × 100 & 95 min — even splits",star:"⭐ Very important week — the first long run that gives you the range to reach the finish line.",bull:"Bull Session 4 · Dec 27"},
- 14:{wd1:"70 min",wd2:"60 min",lr:"1 hr 30 min"},
- 15:{wd1:"60 min",wd2:"60 min",lr:"2 hrs 30 min",note:"Bull Session 5 runs 2 hrs — add ~30 min solo either side",bull:"Bull Session 5 · Jan 10"},
- 16:{wd1:"Rest or XTrain",wd2:"60 min",lr:"3 hrs 30 min",star:"🚨 PEAK LONG RUN — moved here from Jan 24 (family trip). Protect this week!",note:"🌙 START ~8:30 PM — this doubles as your 3rd midnight-race rehearsal. Your biggest session of the whole block. Full fuelling, race kit, race shoes."},
- 17:{wd1:"50 min",wd2:"45 min",lr:"1 hr",star:"✈️ Away Fri–Sun. Normal week, just a short long run — and it's your post-peak recovery week anyway.",note:"Fri and Sun runs happen on the trip. Both are travel-friendly; skip either if the day gets away from you."},
- 18:{wd1:"Rest or XTrain",wd2:"60 min",lr:"2 hrs",star:"Taper begins — but one solid run first after the trip"},
- 19:{wd1:"50 min",wd2:"50 min",lr:"1 hr 30 min",note:"RACE REHEARSAL — divide into 2 × 45 min, even splits",star:"Taper week 2 of 3"},
- 20:{wd1:"50 min",wd2:"50 min",lr:"🏁 RACE DAY — 42.2 km",star:"Take Thursday & Friday OFF and REST. No exertion. Rest body and mind for race day."}};
+ 10:{wd1:"Rest or XTrain",wd2:"45 min",lr:"1 hr 30 min",bull:"Bull Session 3 · Dec 5",
+   star:"🔻 STEP-BACK WEEK (195 min, −28%). Bull Session 3 is SATURDAY Dec 5 — the long run moves to Saturday, Sunday is full rest.",
+   note:"Tuesday is rest: you ran 2h30 on Nov 29. Threshold moves to Wednesday."},
+ 11:{wd1:"35 min",wd2:"55 min",lr:"2 hrs 40 min",note:"🌙 NIGHT LONG RUN — start ~9PM. First midnight rehearsal."},
+ 12:{wd1:"Rest or XTrain",wd2:"50 min",lr:"1 hr 30 min",
+   star:"🔻 STEP-BACK WEEK (185 min, −38%). Tuesday rest — you ran 2h40 on Dec 13."},
+ 13:{wd1:"40 min",wd2:"50 min",lr:"3 hrs 15 min or min 25 km",note:"Divide into 2 × 100 & 95 min — even splits",star:"⭐ Very important week — the first long run that gives you the range to reach the finish line.",bull:"Bull Session 4 · Dec 27"},
+ 14:{wd1:"Rest or XTrain",wd2:"60 min",lr:"1 hr 30 min",
+   star:"🔻 STEP-BACK WEEK (200 min, −38%). Tuesday rest — you ran 3h15 on Dec 27."},
+ 15:{wd1:"55 min",wd2:"55 min",lr:"2 hrs 30 min",note:"Bull Session 5 runs 2 hrs — add ~30 min solo either side",bull:"Bull Session 5 · Jan 10"},
+ 16:{wd1:"Rest or XTrain",wd2:"60 min",lr:"3 hrs 30 min",star:"🚨 PEAK LONG RUN — moved here from Jan 24 (family trip). Protect this week!",note:"🌙 START ~8:30 PM — 3rd midnight rehearsal. Tuesday is rest: you ran 2h30 on Jan 10."},
+ 17:{wd1:"Rest or XTrain",wd2:"45 min",lr:"1 hr",star:"🔻 STEP-BACK WEEK (150 min, −55%). ✈️ Away Fri–Sun. Tuesday rest — you ran 3h30 on Jan 17.",note:"Fri and Sun runs happen on the trip. Both are travel-friendly; skip either if the day gets away from you."},
+ 18:{wd1:"40 min",wd2:"50 min",lr:"2 hrs",star:"Taper begins — 🌙 night dress rehearsal Sun Jan 31, from 10PM"},
+ 19:{wd1:"40 min",wd2:"45 min",lr:"1 hr 30 min",note:"RACE REHEARSAL — divide into 2 × 45 min, even splits",star:"Taper week 2 of 3"},
+ 20:{wd1:"35 min",wd2:"Rest or XTrain",lr:"🏁 RACE DAY — 42.2 km",star:"Take Thursday & Friday OFF and REST. No exertion. Rest body and mind for race day."}};
 // Bridge phase (my design) — Sep 1–27, to earn Beginner 2 by Sep 28
 const BRIDGE={
  "-3":{wd1:"30 min",wd2:"30 min",lr:"45 min",star:"Bridge 1 — rebuild the habit. Everything easy."},
@@ -477,10 +480,10 @@ const PROGSTART=new Date(2026,8,28);   // Mon Sep 28 = TBR Week 1
 function qualityFor(w){
  if(w<=2)  return null;   // settle the 3:1 pacing first — a fast session before you
                           // can pace a slow one just gives the problem more room
- if(w<=9)  return {work:"4 × 6 min",hr:"158–168",pace:"7:50–8:10/km",rec:"2 min easy jog between — jog until HR drops under 145",wmin:24,
+ if(w<=9)  return {work:"4 × 6 min",hr:"158–168",pace:"7:40–8:05/km",rec:"2 min easy jog between — jog until HR drops under 145",wmin:24,
    lab:"Cruise intervals",
    why:"Steady-state work just under threshold. This is the session that moves your efficiency number — the pace you can hold at a given heart rate."};
- if(w<=14) return {work:"2 × 15 min",hr:"168–178",pace:"7:20–7:40/km",rec:"3 min easy jog between — jog until HR drops under 145",wmin:30,
+ if(w<=14) return {work:"2 × 15 min",hr:"170–180",pace:"7:10–7:30/km",rec:"3 min easy jog between — jog until HR drops under 145",wmin:30,
    lab:"Threshold",
    why:"Raises the effort you can sustain before fatigue compounds. The single biggest driver of marathon pace."};
  if(w<=18) return {work:"last 25–30 min of the run",hr:"150–158",pace:"8:50–9:10/km",rec:"—",wmin:28,
@@ -493,7 +496,9 @@ function qualityFor(w){
 // Thu + Fri are full rest), where it moves to Tuesday.
 // wk 6 + 20: Friday is rest. wk 10: Bull Session 3 falls on Sat Dec 5, so the long
 // run moves to Saturday — quality goes to Tuesday to keep 4 days between hard efforts.
-function qualityDay(w){return (w===6||w===10||w===20)?2:5}
+// wk6: Friday is rest. wk10: Tue is rest (post-2h30) and Sat is Bull Session 3,
+// so quality sits on WEDNESDAY. wk20: race week, Thu+Fri are full rest.
+function qualityDay(w){return w===10?3:((w===6||w===20)?2:5)}
 function applyQuality(m,w,wd){
  const q=qualityFor(w);
  if(!q||wd!==qualityDay(w)||m.type==="rest")return m;
@@ -661,7 +666,11 @@ const WD_CAL=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];    // calendar grid or
 // down from 62. The two changes roughly cancel in Karvonen, so the zone bands below
 // are unchanged: easy works out 140-155 against the 135-152 prescribed.
 const HRMAX=200, HRREST=50;
-const HRZ={recovery:"<135",easy:"135–152",steady:"152–160",mp:"158–168",tempo:"168–180",interval:"180–196"};
+// Updated 30 Nov 2026. HRmax still 200 (Nov 29 peaked at 191 — no new max).
+// VO2max 40.5 → 44.0. Easy and steady lift ~5 bpm: three zone models (%HRmax,
+// Karvonen off RHR 50, and %LTHR with threshold ~178) all put easy nearer
+// 140-155 than 135-152, and the old band sat at the conservative edge of all three.
+const HRZ={recovery:"<140",easy:"140–155",steady:"155–163",mp:"150–158",tempo:"170–180",interval:"180–200"};
 const HRTABLE=[["Recovery / walk-jog","<135","Very easy, nose-breathing"],
  ["🟢 Easy & Long runs","135–152","Conversational — 80% of your running"],
  ["Steady aerobic","152–160","Comfortable, sentences get shorter"],
@@ -726,7 +735,7 @@ function fmtDate(d){return d.toLocaleDateString("en-US",{weekday:"long",month:"s
 // Runs are spread (one back-to-back pair, not three in a row) while adapting to 4x/week.
 // Wednesday run — the volume dial. Grows in 4-week blocks, drops on TBR's own
 // deload weeks (6, 10, 12, 16). Long runs stay fixed by TBR / Bull Sessions.
-const WEDMIN=[30,35,45,30, 45,50,55,40, 60,60,60,45, 60,60,60,40, 60,30,35,20];
+const WEDMIN=[30,35,45,30, 45,50,55,40, 60,60, 45,45,40,50,55,65,45,45,40,25];
 function extraRun(w){return (WEDMIN[w-1]||30)+" min"}
 // Parse a TBR duration string → minutes. "The body does not inherently know distance."
 function specMins(s){if(!s||/rest/i.test(s))return 0;
@@ -758,7 +767,7 @@ function runwalkLine(d){const m=mission(d);
  return `<div class="totline" style="background:#eef3f8;color:var(--navy)">⏱ <b>Watch setup</b> for ${mins} min —
   <b>3:1 → ${Math.round(mins/4)} repeats</b> (3 min run + 1 min walk)
   <br><small style="font-weight:400">Use Garmin's built-in <b>Run/Walk alert</b> (Run ▸ Settings ▸ Run/Walk) — set 3:00 / 1:00 once and it repeats all run. No counting.</small></div>
-  <div class="totline" style="background:#fff4e5;color:#7a3e00">🐌 <b>FIRST SPLIT: 10:00–10:30/km.</b> Slower than your average. It must feel embarrassing.
+  <div class="totline" style="background:#fff4e5;color:#7a3e00">🐌 <b>FIRST SPLIT: 9:45–10:15/km.</b> Slower than your average. It must feel embarrassing.
   <br><small style="font-weight:400">Your heart rate lags your effort by 2–3 minutes, so split 1 always feels easier than it is. The wanting-to-keep-running feeling is the warning sign, not a green light. <b>Target: first and last split within 30 sec of each other.</b> Flatness is the only number that matters this month.</small></div>`;}
 function mission(d){const ov=OVERRIDE[keyOf(d)];if(ov)return ov;
  const wd=d.getDay(),{w,p}=weekPlan(d);
@@ -770,7 +779,8 @@ function mission(d){const ov=OVERRIDE[keyOf(d)];if(ov)return ov;
   return{emo:"🐉",t:`Long Run — ${p.lr}`,d:det,type:"long"};}
  if(wd===1)return{emo:"🛌",t:"Full Rest",d:"TBR rule: a full rest day always follows a long run — this one closes out yesterday's. Week starts here.",type:"rest"};
  if(wd===2){let m=rest_or_run(p.wd1||"45 min","Run 1");m=applyQuality(m,w,2);if(m.type!=="rest"){m.d+=" + 🛡️ 15-min prehab after.";m.emo+="🏋️";}return m;}
- if(wd===3)return{emo:"🏃",t:`Easy Run ${extraRun(w)} — added volume`,d:`Pure easy aerobic. HR ${HRZ.easy} bpm, run-walk ${RUNWALK}. Drop this one first on a night-shift week.`,type:"easy"};
+ if(wd===3){let m={emo:"🏃",t:`Easy Run ${extraRun(w)} — added volume`,d:`Pure easy aerobic. HR ${HRZ.easy} bpm, run-walk ${RUNWALK}. Drop this one first on a night-shift week.`,type:"easy"};
+  return applyQuality(m,w,3);}
  if(wd===4)return{emo:"🚲",t:"Rest — or optional cross-train",d:`Running rest. Optional: gym bike ${xbike(w)} at HR 130–145, or a 30–45 min walk under HR 125.`,type:"rest"};
  if(wd===5){let m=rest_or_run(p.wd2||"45 min","Run 2");m=applyQuality(m,w,5);if(m.type!=="rest"){m.d+=" + 🛡️ 15-min prehab after.";m.emo+="🏋️";}return m;}
  return{emo:"🛌",t:"Rest + 🍱 prep",d:"Batch-cook the week. Long run tomorrow — gentle walk at most, no bike session today.",type:"rest"};
@@ -869,7 +879,7 @@ function runWO(d){const wd=d.getDay(),{w,p}=weekPlan(d);
   if(p.note)main.push({ex:p.note});
   main.push({ex:"Fuel: over 75 min → 30–60g carbs/hr + electrolytes, sip every 15 min"});
   if(p.bull)main.push({ex:"👥 "+p.bull+" — run this one with your batch at Filinvest City"});
-  return{wu:["🐌 First split 10:00–10:30/km — embarrassingly slow. HR lags 2–3 min, so split 1 always lies to you.","First 10 min very easy — walk breaks from the beginning"],main:main,
+  return{wu:["🐌 First split 9:45–10:15/km — embarrassingly slow. HR lags 2–3 min, so split 1 always lies to you.","First 10 min very easy — walk breaks from the beginning"],main:main,
    cd:["Walk 5 min","Refuel within 45 min (protein + carbs)","Gentle stretch — full rest tomorrow"]};}
  if(wd===2||wd===5){const w=weekPlan(d).w,spec=(wd===2?p.wd1:p.wd2)||"45 min";
   if(/rest/i.test(spec))return null;
@@ -894,15 +904,25 @@ function runWO(d){const wd=d.getDay(),{w,p}=weekPlan(d);
              "<b>2.</b> 5 min very easy jogging — get properly warm before the springy work. <small class=\"dim\">Never do plyos cold.</small>",
              "<b>3.</b> 🦘 <b>Pogo Hops 2 × 20</b> — stiff ankles, minimal knee bend, bounce off the floor. Quiet landings.",
              "<b>4.</b> 🦵 <b>A-Skips 2 × 20 m</b> — tall posture, quick ground contact.",
-             "<b>5.</b> 🐌 Now start the run — open at 10:00–10:30/km. Split 1 must feel embarrassing; your HR won't tell you the truth for 2–3 min.",
+             "<b>5.</b> 🐌 Now start the run — open at 9:45–10:15/km. Split 1 must feel embarrassing; your HR won't tell you the truth for 2–3 min.",
              "<small class=\"dim\">Why here: springy work only builds tendon stiffness if the reps are actually springy, so it needs fresh legs. The heavy loading — hamstring eccentrics — still comes AFTER the run, because running on freshly-loaded hamstrings is how you injure them.</small>"],
     main:main.concat(PREHAB.main),cd:["Walk 3–5 min","Calf + hamstring stretch"]};}
  if(wd===3){const {w:tw}=weekPlan(d);const hill=hillsFor(tw);
-  const main=[{ex:`Easy ${extraRun(tw)} · HR ${HRZ.easy} bpm · run-walk ${RUNWALK}`,note:"Added aerobic volume on top of TBR. Pure easy — this run only works if it stays easy."},
-        {ex:"If HR won't stay under 152, walk more. Slower is the point."}];
+  const q3=qualityFor(tw), isQ3=q3&&qualityDay(tw)===3;
+  const main = isQ3 ? [
+    {ex:`⚡ ${q3.lab} — ${q3.work} @ <b>${q3.pace}</b> · HR ${q3.hr}`,note:q3.why},
+    {ex:"⏱ MINUTES 0–3: run by PACE, not heart rate",
+     note:`Your HR lags effort by 2–3 min, so it under-reads at the start of every rep. Hold ${q3.pace} on the watch's pace field.`},
+    {ex:`⏱ MINUTES 3+: now run by HR. ${q3.hr.split("–")[1]} is a CEILING, not a target`,
+     note:"If a rep crosses it, slow down inside the rep."},
+    {ex:`Recovery: ${q3.rec}`,note:"Jog it, don't stand."},
+    {ex:"🚦 Abort rule",note:"If you can't hold the HR band on a rep, stop and jog home easy. A failed quality session costs nothing; forcing one costs a week."}
+  ] : [
+    {ex:`Easy ${extraRun(tw)} · HR ${HRZ.easy} bpm · run-walk ${RUNWALK}`,note:"Added aerobic volume on top of TBR. Pure easy — this run only works if it stays easy."},
+    {ex:"If HR won't stay under 152, walk more. Slower is the point."}];
   if(hill)main.push(Object.assign({},HILLS,{sr:hill}));
   else main.push(Object.assign({},STRIDES,{sr:stridesFor(tw)}));
-  return{wu:["🐌 Open at 10:00–10:30/km — split 1 always feels too easy because HR lags 2–3 min.","First 5 min very easy, let HR rise gradually"],main:main,
+  return{wu:["🐌 Open at 9:45–10:15/km — split 1 always feels too easy because HR lags 2–3 min.","First 5 min very easy, let HR rise gradually"],main:main,
    cd:["Walk 3–5 min","Calf + hamstring stretch"]};}
  return null;}
 function workoutFor(d){const ov=WO_OVERRIDE[keyOf(d)];if(ov)return ov;
