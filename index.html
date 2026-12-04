@@ -507,7 +507,22 @@ function applyQuality(m,w,wd){
  m.d=`${q.lab}: ${q.work} @ ${q.pace} (HR ${q.hr})${q.rec!=="—"?" · "+q.rec:""}. Easy running either side.`;
  return m;
 }
-const RUNWALK="3:1 (run 3 min · walk 1 min)";
+const RUNWALK="4:1 (run 4 min · walk 1 min)";
+const RUNWALK15="15:1 (run 15 min · walk 1 min)";
+// Wednesday's "added volume" run goes 15:1 from 9 Dec 2026 — PJ asked for days with
+// more continuous running. It's the shortest, lowest-stakes session of the week, so
+// 2-4 walk breaks instead of 9 costs little. Everything else stays 4:1, and LONG RUNS
+// NEVER go above 4:1: on a 3h30 that would mean 13 breaks instead of 42, and those
+// breaks are load management — the one thing still unproven in him.
+function ratioFor(d){
+ const m0=OVERRIDE[keyOf(d)];
+ if(d.getDay()===3 && !(m0&&m0.type==="rest") && keyOf(d)>="2026-12-09"){
+   const {w}=weekPlan(d);
+   if(!(qualityFor(w)&&qualityDay(w)===3)) return RUNWALK15;
+ }
+ return RUNWALK;
+}
+function repeatsFor(d,mins){const r=ratioFor(d)===RUNWALK15?16:5;return Math.round(mins/r)}
 // Reverted 4:1 → 3:1 on Oct 2. Lap data, Sep 6–Oct 2:
 //   3:1 runs → first-split-to-slowest decay 6%,  avg EF 0.738
 //   4:1 runs → decay 17%, avg EF 0.719, first splits down to 7:51/km
@@ -540,10 +555,10 @@ const OVERRIDE={
  "2026-12-13":{emo:"🌙",t:"NIGHT LONG RUN — start 9PM",d:"Race starts at MIDNIGHT. First rehearsal: run in the dark, after a normal day, with a headlamp. 2h40.",type:"long"},
  "2027-01-17":{emo:"🚨",t:"PEAK LONG RUN — 3h30",d:"Your biggest session of the block, moved from Jan 24. Consider an EVENING start (~8:30PM) to double as midnight-race rehearsal.",type:"long"},
  "2026-12-05":{emo:"🐉👥",lab:"BULL 3<br>1h30 · 152",t:"BULL SESSION 3 — Long Run 1 hr 30 min",
-  d:"Filinvest City with your batch. Run-walk 3:1 (23 repeats), HR 135–152. This REPLACES Sunday's long run — Sunday is now full rest. Run your own pace, not the group's: if a pack pulls you over 152, let them go.",type:"long"},
+  d:"Filinvest City with your batch. Run-walk 4:1 (18 repeats), HR 135–152. This REPLACES Sunday's long run — Sunday is now full rest. Run your own pace, not the group's: if a pack pulls you over 152, let them go.",type:"long"},
  "2026-12-06":{emo:"🛌",lab:"Rest",t:"Full Rest — you ran long yesterday",
   d:"The long run moved to Saturday for Bull Session 3. Full rest today, and Monday too. Week 11 opens with a 2h40, so bank the recovery.",type:"rest"},
- "2027-01-24":{emo:"✈️",lab:"trip<br>1h · 152",t:"Trip Run — 1 hr easy",d:"Away with family. Easy hour at HR 135–152, run-walk 3:1 (15 repeats). Peak run is already banked from Jan 17.",type:"long"},
+ "2027-01-24":{emo:"✈️",lab:"trip<br>1h · 152",t:"Trip Run — 1 hr easy",d:"Away with family. Easy hour at HR 135–152, run-walk 4:1 (12 repeats). Peak run is already banked from Jan 17.",type:"long"},
  "2027-01-31":{emo:"🌙",t:"NIGHT DRESS REHEARSAL — 2h00",d:"Afternoon nap → race kit → race breakfast timing → 2 hrs from 10PM. Last chance to test everything.",type:"long"},
  "2027-02-10":{emo:"🏃",t:"Last easy shakeout — 20 min",d:"Very easy, just to keep the legs awake. Then nothing until race night.",type:"easy"},
  "2027-02-11":{emo:"🎉",t:"REST + SEND OFF PARTY",d:"No exertion. Kit claiming from 4PM, party 7PM, Botanical Gardens. BRING YOUR MEDICAL CERTIFICATE.",type:"rest"},
@@ -765,8 +780,8 @@ function runwalkLine(d){const m=mission(d);
  if(["long","easy"].indexOf(m.type)<0)return "";
  const mins=sessionMins(d);if(!mins)return "";
  return `<div class="totline" style="background:#eef3f8;color:var(--navy)">⏱ <b>Watch setup</b> for ${mins} min —
-  <b>3:1 → ${Math.round(mins/4)} repeats</b> (3 min run + 1 min walk)
-  <br><small style="font-weight:400">Use Garmin's built-in <b>Run/Walk alert</b> (Run ▸ Settings ▸ Run/Walk) — set 3:00 / 1:00 once and it repeats all run. No counting.</small></div>
+  <b>${ratioFor(d).split(" ")[0]} → ${repeatsFor(d,mins)} repeats</b> (${ratioFor(d)===RUNWALK15?"15":"4"} min run + 1 min walk)
+  <br><small style="font-weight:400">Use Garmin's built-in <b>Run/Walk alert</b> (Run ▸ Settings ▸ Run/Walk) — set ${ratioFor(d)===RUNWALK15?'15:00':'4:00'} / 1:00 once and it repeats all run. No counting.</small></div>
   <div class="totline" style="background:#fff4e5;color:#7a3e00">🐌 <b>FIRST SPLIT: 9:45–10:15/km.</b> Slower than your average. It must feel embarrassing.
   <br><small style="font-weight:400">Your heart rate lags your effort by 2–3 minutes, so split 1 always feels easier than it is. The wanting-to-keep-running feeling is the warning sign, not a green light. <b>Target: first and last split within 30 sec of each other.</b> Flatness is the only number that matters this month.</small></div>`;}
 function mission(d){const ov=OVERRIDE[keyOf(d)];if(ov)return ov;
@@ -779,7 +794,7 @@ function mission(d){const ov=OVERRIDE[keyOf(d)];if(ov)return ov;
   return{emo:"🐉",t:`Long Run — ${p.lr}`,d:det,type:"long"};}
  if(wd===1)return{emo:"🛌",t:"Full Rest",d:"TBR rule: a full rest day always follows a long run — this one closes out yesterday's. Week starts here.",type:"rest"};
  if(wd===2){let m=rest_or_run(p.wd1||"45 min","Run 1");m=applyQuality(m,w,2);if(m.type!=="rest"){m.d+=" + 🛡️ 15-min prehab after.";m.emo+="🏋️";}return m;}
- if(wd===3){let m={emo:"🏃",t:`Easy Run ${extraRun(w)} — added volume`,d:`Pure easy aerobic. HR ${HRZ.easy} bpm, run-walk ${RUNWALK}. Drop this one first on a night-shift week.`,type:"easy"};
+ if(wd===3){let m={emo:"🏃",t:`Easy Run ${extraRun(w)} — added volume`,d:`Pure easy aerobic. HR ${HRZ.easy} bpm, run-walk ${ratioFor(d)}. Drop this one first on a night-shift week.`,type:"easy"};
   return applyQuality(m,w,3);}
  if(wd===4)return{emo:"🚲",t:"Rest — or optional cross-train",d:`Running rest. Optional: gym bike ${xbike(w)} at HR 130–145, or a 30–45 min walk under HR 125.`,type:"rest"};
  if(wd===5){let m=rest_or_run(p.wd2||"45 min","Run 2");m=applyQuality(m,w,5);if(m.type!=="rest"){m.d+=" + 🛡️ 15-min prehab after.";m.emo+="🏋️";}return m;}
@@ -918,7 +933,8 @@ function runWO(d){const wd=d.getDay(),{w,p}=weekPlan(d);
     {ex:`Recovery: ${q3.rec}`,note:"Jog it, don't stand."},
     {ex:"🚦 Abort rule",note:"If you can't hold the HR band on a rep, stop and jog home easy. A failed quality session costs nothing; forcing one costs a week."}
   ] : [
-    {ex:`Easy ${extraRun(tw)} · HR ${HRZ.easy} bpm · run-walk ${RUNWALK}`,note:"Added aerobic volume on top of TBR. Pure easy — this run only works if it stays easy."},
+    {ex:`Easy ${extraRun(tw)} · HR ${HRZ.easy} bpm · run-walk ${ratioFor(d)}`,
+     note:ratioFor(d)===RUNWALK15?"Your continuous-running day — only 2–4 walk breaks. Same easy HR ceiling; the point is longer unbroken blocks, not faster ones.":"Added aerobic volume on top of TBR. Pure easy — this run only works if it stays easy."},
     {ex:"If HR won't stay under 152, walk more. Slower is the point."}];
   if(hill)main.push(Object.assign({},HILLS,{sr:hill}));
   else main.push(Object.assign({},STRIDES,{sr:stridesFor(tw)}));
@@ -1825,7 +1841,7 @@ function renderPlan(){
  <br><small class="muted"><b>And it CANNOT be split.</b> 3 × 30 min ≠ 90 min continuous. Only a continuous long run depletes glycogen (forcing fat-oxidation adaptation), loads connective tissue for sustained duration, teaches cardiac-drift management, and trains the mental skill of continuing while tired. Marathon results correlate more with long-run distance than with weekly mileage. A 30 km week WITH the long run beats a 46 km week without it.</small></div>
  <div class="ritem"><b>2. No tempo runs, no intervals.</b> TBR: these are "NOT NECESSARY FOR A FINISHER PROGRAM." Only the scheduled "last X min at higher intensity" finishes.</div>
  <div class="ritem"><b>⚡ One quality session a week — Fridays.</b> Added 5 Oct after an audit found the block was only <b>4.6% hard</b>; it's now <b>11.7% of time / 23% of sessions</b>, which is the 80/20 that the evidence supports.<br><small class="muted">wk 3–9 cruise intervals 4 × 6 min @ 158–168 · wk 10–14 threshold 2 × 15 min @ 168–178 · wk 15–18 marathon-pace finish · wk 19–20 taper touch. <b>Run the hard reps continuously — no walk breaks.</b> 3:1 applies to the easy running either side. <b>The Sunday long run stays 100% easy all block:</b> quality builds the ceiling, the long run builds the floor. Jan–Apr you had the first and almost none of the second, and March fell apart.</small></div>
- <div class="ritem"><b>3. Run-Walk ${RUNWALK}.</b> Walk BEFORE you get tired. Walking isn't giving up — it's the strategy. Practise it on every run.<br><small class="muted"><b>Back to 3:1 on Oct 2, from your own lap data.</b> On 3:1 your splits faded 6% across a run; on 4:1, 17%, and your first splits crept to 7:51/km. Your HR takes 2–3 min to reach steady state — a 3-min segment ends before it catches up, a 4-min segment lets it land right on the walk break. That's the "downhill after the first break" feeling. <b>Earn 4:1 back:</b> three runs where your first and last split are within 30 sec. Flatness first, ratio second.</small></div>
+ <div class="ritem"><b>3. Run-Walk ${RUNWALK}.</b> Walk BEFORE you get tired. Walking isn't giving up — it's the strategy. Practise it on every run.<br><small class="muted"><b>Back to 4:1 on 4 Dec — condition met.</b> On 2 Oct the deal was: three runs with first and last split within 30 seconds. You produced five (Oct 7, 9, 11, Nov 25, Dec 4), plus an efficiency gain of 10.7% and VO2max 40.5 → 44.0. The mechanism that made 4:1 fail in September — opening too fast because HR lags 2–3 min — is now handled by pace targets instead of the walk break. <b>Earlier note, kept for the record:</b> On 3:1 your splits faded 6% across a run; on 4:1, 17%, and your first splits crept to 7:51/km. Your HR takes 2–3 min to reach steady state — a 3-min segment ends before it catches up, a 4-min segment lets it land right on the walk break. That's the "downhill after the first break" feeling. <b>Earn 4:1 back:</b> three runs where your first and last split are within 30 sec. Flatness first, ratio second.</small></div>
  <div class="ritem"><b>4. Time, not distance.</b> "The body does not inherently know distance." Only the late long runs carry a km target.</div>
  <div class="ritem"><b>5. Max 4 running days.</b> Rest or cross-train otherwise. Avoid team sports (injury risk).</div>
  <div class="ritem"><b>6. Full rest after the long run.</b> Non-negotiable — that's Monday.</div>
