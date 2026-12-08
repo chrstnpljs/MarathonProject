@@ -16,6 +16,18 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans
 .hero{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border-radius:16px;padding:16px 18px}
 .hero h1{margin:0 0 2px;font-size:18px}
 .hero .sub{opacity:.85;font-size:12px}
+.streakband{display:flex;align-items:center;gap:16px;margin-top:14px;padding:14px 16px;
+ background:rgba(255,255,255,.09);border-radius:14px;border:1px solid rgba(255,255,255,.14)}
+.streakband .sk-n{font-size:48px;font-weight:900;line-height:.85;letter-spacing:-3px;
+ padding-right:16px;border-right:1px solid rgba(255,255,255,.2)}
+.streakband .sk-r{flex:1;min-width:0}
+.streakband .sk-l{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;opacity:.88}
+.streakband .sk-dots{display:flex;gap:3px;margin:7px 0 5px;flex-wrap:nowrap;overflow:hidden}
+.streakband .sk-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);flex:0 0 auto}
+.streakband .sk-dots i.on{background:#8ff0e2}
+.streakband .sk-dots i.today{background:#fff;box-shadow:0 0 0 2px rgba(143,240,226,.5)}
+.streakband .sk-sub{font-size:10.5px;opacity:.68;font-weight:600}
+@media(max-width:420px){.streakband .sk-n{font-size:38px}}
 .herotop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .herotop>.ht-l{flex:1 1 240px;min-width:0}
 .nnw{display:flex;gap:9px;flex:0 0 auto}
@@ -210,12 +222,19 @@ small.dim{color:var(--mut);font-size:11px}
       </div>
       <div class="nnw" id="mvwBox" title="This week's 3 non-negotiables — the floor if life explodes"></div>
     </div>
+    <div class="streakband">
+      <div class="sk-n"><span id="sStreak">0</span></div>
+      <div class="sk-r">
+        <div class="sk-l" id="sStreakL">days of showing up</div>
+        <div class="sk-dots" id="sStreakDots"></div>
+        <div class="sk-sub" id="sStreakSub"></div>
+      </div>
+    </div>
     <div class="stats">
       <div class="stat"><div class="n" id="sCount">—</div><div class="l">Days to race</div></div>
       <div class="stat"><div class="n" id="sWeek">—</div><div class="l" id="sWeekL">TBR week</div></div>
       <div class="stat"><div class="n" id="sHours">—</div><div class="l">Hours banked</div></div>
-      <div class="stat"><div class="n" id="sStreak">0🔥</div><div class="l">Streak</div></div>
-      <div class="stat" id="predTile" style="cursor:pointer;background:rgba(255,255,255,.2)"><div class="n" id="sPred">—</div><div class="l">🏁 Feb 14 ▸</div></div>
+      <div class="stat" id="predTile" style="cursor:pointer;background:rgba(255,255,255,.2)"><div class="n" id="sPred">—</div><div class="l" id="sPredL">🏁 Feb 14</div></div>
     </div>
     <div class="race">
       <div class="racelabel"><span id="raceL">Week 0</span><span id="raceR">0%</span></div>
@@ -355,6 +374,7 @@ small.dim{color:var(--mut);font-size:11px}
       <p class="cap">What pace you'd hold at <b>HR 150</b>. Raw pace lies — heat, hills and walk breaks move it. This doesn't. When this line drops, you are becoming a faster runner at the same effort.</p>
       <div class="macro" id="effStats"></div>
       <div class="chart-box"><canvas id="effChart"></canvas></div>
+      <div class="legend" style="margin-top:9px"><span id="predLink" style="cursor:pointer;text-decoration:underline;font-weight:700;color:var(--teal)">🏁 Show the race projection and how it's calculated</span></div>
     </div>
     <div class="card">
       <h2>Every run, plotted <small class="dim">— heart rate vs pace</small></h2>
@@ -1089,7 +1109,22 @@ function renderHero(o){o=o||state();
  for(let i=0;i<400;i++){const d=new Date(START.getTime()+i*DAY);if(d>TODAY)break;
   if((o.logs[keyOf(d)]||{}).main)banked+=sessionMins(d)||0;}
  document.getElementById("sHours").textContent=(banked/60).toFixed(0)+"h";
- document.getElementById("sStreak").textContent=streak(o)+"🔥";
+ // streak spotlight — its own band, with the last 21 days shown
+ {const st=streak(o);
+  document.getElementById("sStreak").textContent=st;
+  document.getElementById("sStreakL").textContent=st===1?"day of showing up":"days of showing up";
+  let dots="";
+  for(let i=20;i>=0;i--){const d=new Date(TODAY.getTime()-i*DAY);
+   const lg=o.logs[keyOf(d)], on=completed(d,lg);
+   dots+=`<i class="${on?"on":""}${i===0?" today":""}" title="${keyOf(d)}"></i>`;}
+  document.getElementById("sStreakDots").innerHTML=dots;
+  const MS=[7,14,30,50,75,100,150,200];
+  const nxt=MS.find(m=>m>st);
+  const sub=document.getElementById("sStreakSub");
+  if(MS.includes(st)) sub.textContent=`${st} days. Next marker: ${nxt||"the start line"}.`;
+  else if(nxt) sub.textContent=`${nxt-st} more to ${nxt}  ·  last 21 days shown`;
+  else sub.textContent="last 21 days shown";
+ }
  const wp=weekPlan(TODAY),lbl=wp.w>=1?`TBR Week ${wp.w}/20`:`Bridge ${4+wp.w}/4`;
  document.getElementById("heroSub").textContent=`Paul · ${lbl} · ${wp.phase} · ${shiftFor(TODAY)} shift`;
  const pct=Math.max(0,Math.min(100,Math.round((TODAY-START)/(RACE-START)*100)));
@@ -1485,7 +1520,19 @@ function endurFactor(km){return km>=32?1.00:km>=28?1.02:km>=24?1.04:km>=20?1.07:
 function predictToday(){const eq=ANCHOR_HALF*(ANCHOR_EF/currentEF());
  return riegel(eq)*endurFactor(longestRecentKm())}
 function predictRaceDay(){return riegel(ANCHOR_HALF*(ANCHOR_EF/TARGET_EF))*1.00}
-function renderPred(){const el=document.getElementById("sPred");if(el)el.textContent=fmtT(predictRaceDay())}
+// Tap the tile to censor the projection. PJ asked for this on 8 Dec — a number
+// you can't stop looking at is worse than no number, and this one is a Riegel
+// extrapolation that over-promises anyway. Preference persists per device.
+function renderPred(){
+ const el=document.getElementById("sPred"), lab=document.getElementById("sPredL");
+ if(!el) return;
+ const hid=!!state().hidePred;
+ el.textContent = hid ? "• • •" : fmtT(predictRaceDay());
+ el.style.opacity = hid ? ".45" : "1";
+ el.style.letterSpacing = hid ? "2px" : "";
+ if(lab) lab.textContent = hid ? "🙈 tap to show" : "🏁 Feb 14 · tap to hide";
+}
+function togglePred(){const o=state();o.hidePred=!o.hidePred;S.set(o);renderPred();}
 function showPred(){const now=predictToday(),race=predictRaceDay(),ef=currentEF(),lk=longestRecentKm();
  document.getElementById("predBody").innerHTML=
  `<div class="ritem"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>🏁 Projected for Feb 14</b><span class="b" style="color:var(--teal);font-size:20px">${fmtT(race)}</span></div>
@@ -1496,7 +1543,8 @@ function showPred(){const now=predictToday(),race=predictRaceDay(),ef=currentEF(
  <div class="note adj"><b>It will move.</b> Log outdoor runs in the Runs tab and this updates automatically. Expect it to look pessimistic now and improve sharply from November as the long runs stretch out.</div>
  <div class="legend" style="margin-top:8px">Goals: 🥇 sub-5:30 · 🥈 sub-6:00 · 🥉 finish inside 8 hrs. Cut-offs: 21K by 4:00 AM, finish by 8:00 AM.</div>`;
  document.getElementById("predModal").classList.remove("hide")}
-document.getElementById("predTile").onclick=showPred;
+document.getElementById("predTile").onclick=togglePred;
+{const pl=document.getElementById("predLink");if(pl)pl.onclick=showPred;}
 document.getElementById("predClose").onclick=()=>document.getElementById("predModal").classList.add("hide");
 document.getElementById("predModal").onclick=e=>{if(e.target.id==="predModal")document.getElementById("predModal").classList.add("hide")};
 // RUNS
@@ -1684,7 +1732,7 @@ function renderShare(){
     <div class="stag">TBR Dream Marathon · 14 Feb 2027 · Filinvest City</div>
     <div class="sleft">
       <div class="shero">${streak(o)}</div>
-      <div class="ssub">days unbroken<br><span style="opacity:.72;font-weight:600">${days} to the start line · week ${wp.w>=1?wp.w:0}/20</span></div>
+      <div class="ssub">days of showing up<br><span style="opacity:.72;font-weight:600">${days} to the start line · week ${wp.w>=1?wp.w:0}/20</span></div>
     </div>
     <div class="schart"><canvas id="storyChart"></canvas></div>
     <div class="srow">
