@@ -151,6 +151,22 @@ small.dim{color:var(--mut);font-size:11px}
 .rdgoal .g .ss{font-size:11px;color:var(--mut);margin-top:2px;line-height:1.45}
 .warnbox{background:#fdecea;border-left:4px solid #d93025;border-radius:9px;padding:10px 12px;font-size:12.5px;margin-top:9px}
 .okbox{background:#e7f6f5;border-left:4px solid var(--teal);border-radius:9px;padding:10px 12px;font-size:12.5px;margin-top:9px}
+/* 16:9 share card — the hero tile, landscape, screenshot-ready */
+.storywrap{max-width:640px;margin:0 auto}
+.story{aspect-ratio:16/9;background:linear-gradient(135deg,var(--navy),var(--teal));
+ border-radius:16px;padding:20px 24px;color:#fff;display:grid;
+ grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr auto;gap:10px 20px;overflow:hidden}
+.story .stag{grid-column:1/-1;font-size:9.5px;letter-spacing:2.2px;text-transform:uppercase;opacity:.7;font-weight:800}
+.story .sleft{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.story .shero{font-size:clamp(38px,9vw,58px);font-weight:900;line-height:.9;letter-spacing:-2px}
+.story .ssub{font-size:12.5px;font-weight:700;opacity:.92;margin-top:6px;line-height:1.35}
+.story .schart{min-height:0;background:rgba(255,255,255,.07);border-radius:10px;padding:6px}
+.story .srow{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.story .sbox{background:rgba(255,255,255,.13);border-radius:9px;padding:7px 5px;text-align:center}
+.story .sbox .v{font-size:16px;font-weight:900;line-height:1}
+.story .sbox .k{font-size:8px;opacity:.78;text-transform:uppercase;letter-spacing:.5px;margin-top:3px;font-weight:700}
+@media(max-width:520px){.story{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}
+ .story .shero{font-size:40px}}
 .mental{background:#f4f1fb;border-left:4px solid #6b4fbb;border-radius:9px;padding:9px 12px;font-size:12.5px;margin-top:8px}
 .rm{color:var(--mut);font-size:11px}
 .modal{position:fixed;inset:0;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -196,8 +212,8 @@ small.dim{color:var(--mut);font-size:11px}
     </div>
     <div class="stats">
       <div class="stat"><div class="n" id="sCount">—</div><div class="l">Days to race</div></div>
-      <div class="stat" id="levelTile" style="cursor:pointer"><div class="n lvlname" id="sLevel">—</div><div class="l" id="sLevelL">Level ▸</div></div>
-      <div class="stat"><div class="n" id="sXP">0</div><div class="l" id="xpLabel">Total XP</div></div>
+      <div class="stat"><div class="n" id="sWeek">—</div><div class="l" id="sWeekL">TBR week</div></div>
+      <div class="stat"><div class="n" id="sHours">—</div><div class="l">Hours banked</div></div>
       <div class="stat"><div class="n" id="sStreak">0🔥</div><div class="l">Streak</div></div>
       <div class="stat" id="predTile" style="cursor:pointer;background:rgba(255,255,255,.2)"><div class="n" id="sPred">—</div><div class="l">🏁 Feb 14 ▸</div></div>
     </div>
@@ -208,8 +224,6 @@ small.dim{color:var(--mut);font-size:11px}
       <div class="dotlegend">🟢 done · 🟡 sick · 🔴 missed · ⚪ <span id="daysLeft"></span></div>
     </div>
   </div>
-
-  <div id="lvlModal" class="modal hide"><div class="modalcard"><div class="modalhead"><b>🏆 Rank Ladder</b><span id="lvlClose" style="cursor:pointer;font-size:18px">✕</span></div><div id="lvlList"></div></div></div>
   <div id="predModal" class="modal hide"><div class="modalcard"><div class="modalhead"><b>🏁 Race Prediction</b><span id="predClose" style="cursor:pointer;font-size:18px">✕</span></div><div id="predBody"></div></div></div>
 
   <div class="tabs">
@@ -220,6 +234,7 @@ small.dim{color:var(--mut);font-size:11px}
     <div class="tab" data-t="runs">Runs</div>
     <div class="tab" data-t="plan">Plan</div>
     <div class="tab" data-t="cal">📅 Calendar</div>
+    <div class="tab" data-t="share">📲 Share</div>
     <div class="tab" data-t="raceday">🏁 Race Day</div>
     <div class="tab" data-t="tldr">TL;DR</div>
     <div class="tab" data-t="handbook">Handbook</div>
@@ -340,6 +355,13 @@ small.dim{color:var(--mut);font-size:11px}
       <p class="cap">What pace you'd hold at <b>HR 150</b>. Raw pace lies — heat, hills and walk breaks move it. This doesn't. When this line drops, you are becoming a faster runner at the same effort.</p>
       <div class="macro" id="effStats"></div>
       <div class="chart-box"><canvas id="effChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Every run, plotted <small class="dim">— heart rate vs pace</small></h2>
+      <p class="cap">One dot per run, coloured by month. <b>Down and to the left is better</b>: faster pace for fewer beats.
+      Watch the cloud migrate — that drift <i>is</i> your fitness, and it's the clearest answer to "am I improving".</p>
+      <div class="chart-box" style="height:300px"><canvas id="scatChart"></canvas></div>
+      <div id="scatNote"></div>
       <div class="row" style="margin-top:10px">
         <button class="btn p" id="efSync">⬇ Auto-sync runs</button>
         <span class="muted" id="efMsg" style="align-self:center;font-size:12px"></span>
@@ -392,6 +414,7 @@ small.dim{color:var(--mut);font-size:11px}
     <div class="card"><div id="calDetail"></div></div>
   </div>
 
+  <div id="share" class="hide"></div>
   <div id="raceday" class="hide"></div>
 
   <!-- TL;DR -->
@@ -554,10 +577,10 @@ const OVERRIDE={
  // ── 🌙 MIDNIGHT RACE REHEARSALS — none of the three plans cover this ──
  "2026-12-13":{emo:"🌙",t:"NIGHT LONG RUN — start 9PM",d:"Race starts at MIDNIGHT. First rehearsal: run in the dark, after a normal day, with a headlamp. 2h40.",type:"long"},
  "2027-01-17":{emo:"🚨",t:"PEAK LONG RUN — 3h30",d:"Your biggest session of the block, moved from Jan 24. Consider an EVENING start (~8:30PM) to double as midnight-race rehearsal.",type:"long"},
- "2026-12-05":{emo:"🐉👥",lab:"BULL 3<br>1h30 · 152",t:"BULL SESSION 3 — Long Run 1 hr 30 min",
-  d:"Filinvest City with your batch. Run-walk 4:1 (18 repeats), HR 135–152. This REPLACES Sunday's long run — Sunday is now full rest. Run your own pace, not the group's: if a pack pulls you over 152, let them go.",type:"long"},
- "2026-12-06":{emo:"🛌",lab:"Rest",t:"Full Rest — you ran long yesterday",
-  d:"The long run moved to Saturday for Bull Session 3. Full rest today, and Monday too. Week 11 opens with a 2h40, so bank the recovery.",type:"rest"},
+ "2026-12-05":{emo:"🛌",lab:"swapped",t:"Bull Session 3 — not run (swapped to Sunday)",
+  d:"Didn't attend. The long run moved to Sunday Dec 6 instead — 2h00 solo. Logged as done on the 6th.",type:"rest"},
+ "2026-12-06":{emo:"🐉",lab:"2h00<br>144 bpm",t:"Long Run 2h00 — swapped from Saturday",
+  d:"Ran in place of Bull Session 3. 13.37 km in 2:00:02, avg HR 144, max 160 — every kilometre inside the easy band. EF 0.772, the best of the block, and cardiac drift only +18 over two hours.",type:"long"},
  "2027-01-24":{emo:"✈️",lab:"trip<br>1h · 152",t:"Trip Run — 1 hr easy",d:"Away with family. Easy hour at HR 135–152, run-walk 4:1 (12 repeats). Peak run is already banked from Jan 17.",type:"long"},
  "2027-01-31":{emo:"🌙",t:"NIGHT DRESS REHEARSAL — 2h00",d:"Afternoon nap → race kit → race breakfast timing → 2 hrs from 10PM. Last chance to test everything.",type:"long"},
  "2027-02-10":{emo:"🏃",t:"Last easy shakeout — 20 min",d:"Very easy, just to keep the legs awake. Then nothing until race night.",type:"easy"},
@@ -722,7 +745,6 @@ const QUESTS=[
  {key:"sleep",label:"7h Sleep",sub:"your #1 limiter — protect it",xp:15,grp:"solo"},
  {key:"bonus",label:"Bonus",sub:"walk, mobility, extra pickleball",xp:10,grp:"solo"}];
 const NUT={rest:[1850,165,150,58],gym:[2000,168,195,55],quality:[2200,168,250,52],sat:[2050,168,205,52],long:[2500,168,300,62]};
-const LV=[[0,"First Steps 👟"],[200,"Couch Escapee"],[600,"Pavement Rookie"],[1400,"Sweat Equity"],[2800,"Engine Builder 🔧"],[4800,"Tempo Beast 🔥"],[7500,"Hill Hunter ⛰️"],[10500,"Long-Run Slayer 🐉"],[14000,"Taper Titan ⚡"],[18000,"TBR Dream Marathoner 🏅"]];
 const EFFORTS=[["😌","Very easy",2],["🙂","Easy",4],["😮‍💨","Moderate",6],["😤","Hard",8],["🥵","Very hard",9],["🫠","All-out",10]];
 const GARMIN_SEED=[{"date":"2026-06-01","rhr":56},{"date":"2026-06-05","rhr":63},{"date":"2026-06-10","rhr":69},{"date":"2026-06-14","rhr":70,"sleep":86},{"date":"2026-06-18","rhr":73},{"date":"2026-06-21","rhr":78},{"date":"2026-06-23","rhr":83}];
 
@@ -1050,10 +1072,6 @@ function totalXP(o){let t=0;for(const k in o.logs)t+=dayXP(o.logs[k]);return t}
 function streak(o){let c=0,d=new Date(TODAY);if(!o.logs[keyOf(d)]&&!o.injured)d=new Date(d-DAY);
  for(let i=0;i<400;i++){const l=o.logs[keyOf(d)];if(completed(d,l)){c++;d=new Date(d-DAY)}else break}return c}
 function trainStreak(o){let c=0,d=new Date(TODAY);for(let i=0;i<30;i++){const l=o.logs[keyOf(d)];const t=l&&(l.pball||(l.main&&mission(d).type!=="rest"));if(t){c++;d=new Date(d-DAY)}else break}return c}
-function levelInfo(xp){const fin=!!state().finished,TOP=LV.length-1,XPMAX=TOP-1;
- let i=0;for(let k=0;k<=XPMAX;k++)if(xp>=LV[k][0])i=k;if(fin)i=TOP;
- const atTop=i===TOP,finalLocked=(i===XPMAX&&!fin),nxt=atTop?null:LV[i+1];
- return{name:LV[i][1],lvl:i+1,toNext:nxt?nxt[0]-xp:0,isMax:atTop,finalLocked}}
 const INAPP=!!(window.cowork&&window.cowork.callMcpTool);
 const TODAY=new Date(2026,7,31);
 (function(){const r=new Date();r.setHours(0,0,0,0);if(r>=new Date(2026,7,30)&&r<=RACE)TODAY.setTime(r.getTime())})();
@@ -1063,11 +1081,14 @@ let cur=mission(VIEW),prepView=-1;
 // ---------- render ----------
 function renderHero(o){o=o||state();
  document.getElementById("sCount").textContent=Math.max(0,Math.round((RACE-new Date())/DAY));
- const xp=totalXP(o),li=levelInfo(xp);
- document.getElementById("sXP").textContent=xp;
- document.getElementById("sLevel").textContent=li.name;
- document.getElementById("sLevelL").textContent="Lvl "+li.lvl+" ▸";
- document.getElementById("xpLabel").textContent=li.isMax?"MAX 🏅":li.finalLocked?"🏁 Finish the race":"🔼 "+li.toNext+" XP to next";
+ // XP/levels retired from the hero on 8 Dec — replaced with training numbers.
+ const wNow=weekPlan(TODAY).w;
+ document.getElementById("sWeek").textContent=(wNow>=1?wNow:0)+"/20";
+ document.getElementById("sWeekL").textContent=wNow>=1?"TBR week":"Bridge";
+ let banked=0;
+ for(let i=0;i<400;i++){const d=new Date(START.getTime()+i*DAY);if(d>TODAY)break;
+  if((o.logs[keyOf(d)]||{}).main)banked+=sessionMins(d)||0;}
+ document.getElementById("sHours").textContent=(banked/60).toFixed(0)+"h";
  document.getElementById("sStreak").textContent=streak(o)+"🔥";
  const wp=weekPlan(TODAY),lbl=wp.w>=1?`TBR Week ${wp.w}/20`:`Bridge ${4+wp.w}/4`;
  document.getElementById("heroSub").textContent=`Paul · ${lbl} · ${wp.phase} · ${shiftFor(TODAY)} shift`;
@@ -1207,23 +1228,10 @@ document.getElementById("coachBtn").onclick=async()=>{const cb=document.getEleme
  if(!INAPP){cb.textContent="Coach is offline in the web version — but the mission is simple: "+cur.t+". Start with 20 minutes.";return}
  try{const o=state();const r=await window.cowork.askClaude("You are Paul's marathon coach. He restarted Sept 1 after months of inconsistency. Give 2-3 short, warm but FIRM sentences for TODAY only. Session: "+cur.t+" — "+cur.d+". Phase "+weekPlan(TODAY).phase+", "+shiftFor(TODAY)+" shift. No lists.",[{streak:streak(o)}]);
   cb.textContent=(typeof r==="string"?r:(r&&r.text)||JSON.stringify(r))}catch(e){cb.textContent="Coach offline — but you know the mission: "+cur.t+". 20 minutes. Go."}};
-document.getElementById("levelTile").onclick=showLevels;
-document.getElementById("lvlClose").onclick=()=>document.getElementById("lvlModal").classList.add("hide");
-document.getElementById("lvlModal").onclick=e=>{if(e.target.id==="lvlModal")document.getElementById("lvlModal").classList.add("hide")};
 document.getElementById("dayPrev").onclick=()=>gotoDay(new Date(VIEW.getTime()-DAY));
 document.getElementById("dayNext").onclick=()=>gotoDay(new Date(VIEW.getTime()+DAY));
 document.getElementById("dayPick").onchange=e=>{const v=e.target.value;if(v){const[y,m,d]=v.split("-").map(Number);gotoDay(new Date(y,m-1,d));}};
 document.getElementById("resetLink").onclick=()=>{if(confirm("Erase all saved data on this device?")){localStorage.removeItem("tbrhq2");location.reload()}};
-function showLevels(){const xp=totalXP(state()),li=levelInfo(xp),fin=!!state().finished,TOP=LV.length-1,reached=(new Date()>=RACE);
- document.getElementById("lvlList").innerHTML=LV.map((l,idx)=>{const th=l[0],name=l[1],isF=idx===TOP,cu=(idx+1===li.lvl);
-  const un=isF?fin:(xp>=th),dn=un&&!cu,req=isF?(fin?"🏁 DONE":"🏁 Finish the race"):th+" XP";
-  return `<div class="lvlrow ${cu?'cur':''} ${dn?'done':''}"><span>${cu?'⭐ ':dn?'✅ ':'🔒 '}Lvl ${idx+1} · ${name}</span><span class="xpreq">${req}${cu?' · YOU':''}</span></div>`}).join("")
-  +`<div class="legend" style="margin-top:8px">You're at <b>${xp} XP</b>. ${li.isMax?'Maxed — legend. 🏅':li.finalLocked?'Lvl 10 unlocks only when you <b>finish the marathon</b>. 🏁':li.toNext+' XP to the next rank.'}</div>`
-  +(reached&&!fin?`<button class="btn p" id="finishBtn" style="width:100%;margin-top:10px;padding:11px">🏁 I finished the marathon!</button>`:"");
- const fb=document.getElementById("finishBtn");if(fb)fb.onclick=()=>{if(confirm("Mark the TBR Dream Marathon as FINISHED? 🏅")){const o=state();o.finished=true;S.set(o);showLevels();renderHero();}};
- document.getElementById("lvlModal").classList.remove("hide");}
-
-// RECOVERY
 const RHV={GREEN:["#1f9d6b","#e7f6ee","🟢"],AMBER:["#9a6a00","#fff8e6","🟡"],RED:["#d2563f","#fbe6df","🔴"]};
 let rcChart,wChart,bfChart;
 function numOr(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?null:v}
@@ -1339,7 +1347,58 @@ function effOf(r){return (r.km*1000/r.min)/r.hr}          // metres per minute, 
 function paceAt(e,hr){const p=1000/(e*hr);return Math.floor(p)+":"+String(Math.round((p%1)*60)).padStart(2,"0")}
 function effRuns(){const o=state();
  return EFFSEED.concat(o.eff||[]).slice().sort((a,b)=>a.d<b.d?-1:1);}
-let effChart;
+let effChart, scatChart;
+// Each run as a point: x = average HR, y = pace. Colour by month so the
+// migration over time is visible. The target marker is race pace at race HR.
+const SCATCOL={"09":"#c9ccd1","10":"#9ec4d4","11":"#3f9ab6","12":"#0E7C7B",
+               "01":"#146b5f","02":"#0b4f46"};
+const MONNAME={"09":"Sep","10":"Oct","11":"Nov","12":"Dec","01":"Jan","02":"Feb"};
+// Each run is a point: x = average HR, y = pace. The grey curves are lines of
+// CONSTANT efficiency — pace = 1000 / (EF × HR). That matters because a hard run
+// is always faster at a higher HR, so raw position tells you little; what tells
+// you something is WHICH CURVE a dot sits on. Higher curve = more efficient,
+// whatever the intensity. Only runs since the 1 Sep restart are shown — the
+// March/April ones were a different kind of training and would muddy it.
+function isoCurve(ef){const pts=[];for(let hr=135;hr<=190;hr+=5)pts.push({x:hr,y:1000/(ef*hr)});return pts}
+function renderScatter(rs){
+ const el=document.getElementById("scatChart"); if(!el) return;
+ rs=rs.filter(r=>r.d>="2026-09-01");
+ const byMonth={};
+ rs.forEach(r=>{const m=r.d.slice(5,7);
+  (byMonth[m]=byMonth[m]||[]).push({x:Math.round(+r.hr), y:(r.min/r.km), d:r.d, km:r.km});});
+ const sets=[];
+ [[0.70,"EF 0.70"],[0.75,"EF 0.75"],[0.80,"EF 0.80"]].forEach(([ef,lab])=>{
+  sets.push({type:"line",label:lab,data:isoCurve(ef),borderColor:"rgba(31,58,95,.22)",
+    borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false,tension:.3,order:9});});
+ Object.keys(byMonth).sort().forEach(m=>sets.push({
+   type:"scatter",label:MONNAME[m]||m,data:byMonth[m],
+   backgroundColor:SCATCOL[m]||"#999",borderColor:"#fff",borderWidth:1,
+   pointRadius:6,pointHoverRadius:9,order:1}));
+ sets.push({type:"scatter",label:"🎯 race target",data:[{x:150,y:8.83,d:"14 Feb 2027",km:42.2}],
+   backgroundColor:"#d2563f",borderColor:"#fff",borderWidth:2,pointStyle:"triangle",
+   pointRadius:12,pointHoverRadius:14,order:0});
+ if(scatChart)scatChart.destroy();
+ const f=v=>Math.floor(v)+":"+String(Math.round((v%1)*60)).padStart(2,"0");
+ scatChart=new Chart(el,{data:{datasets:sets},
+  options:{responsive:true,maintainAspectRatio:false,
+   scales:{
+    x:{type:"linear",title:{display:true,text:"average heart rate (bpm)"},min:135,max:190},
+    y:{reverse:true,title:{display:true,text:"pace (min/km) — HIGHER IS FASTER"},
+       ticks:{callback:v=>f(v)}}},
+   plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8,filter:i=>!/^EF /.test(i.text)}},
+    tooltip:{filter:i=>!/^EF /.test(i.dataset.label),
+     callbacks:{label:c=>`${c.raw.d} · ${c.raw.km.toFixed(1)} km · ${f(c.raw.y)}/km @ ${c.raw.x} bpm · EF ${((1000/c.raw.y)/c.raw.x).toFixed(3)}`}}}}});
+ const nt=document.getElementById("scatNote"); if(!nt) return;
+ const early=rs.filter(r=>r.d<"2026-10-15"), late=rs.filter(r=>r.d>="2026-11-10");
+ if(early.length<2||late.length<2){
+  nt.innerHTML=`<div class="legend">Sync your runs on the Runs tab to populate this — ${rs.length} logged so far.</div>`;return;}
+ const avg=a=>[a.reduce((s,b)=>s+(b.min/b.km),0)/a.length, a.reduce((s,b)=>s+ +b.hr,0)/a.length,
+               a.reduce((s,b)=>s+effOf(b),0)/a.length];
+ const [p1,h1,e1]=avg(early), [p2,h2,e2]=avg(late);
+ nt.innerHTML=`<div class="note">📉 Before 15 Oct: <b>${f(p1)}/km at ${h1.toFixed(0)} bpm</b> (EF ${e1.toFixed(3)}).
+  Since 10 Nov: <b>${f(p2)}/km at ${h2.toFixed(0)} bpm</b> (EF ${e2.toFixed(3)}).
+  <b>${Math.round((p1-p2)*60)} sec/km faster for ${(h1-h2).toFixed(0)} fewer beats</b> — the cloud has climbed a whole efficiency curve.</div>`;
+}
 function renderEff(){const rs=effRuns();
  if(!rs.length)return;
  const vals=rs.map(effOf), last3=vals.slice(-3), first3=vals.slice(0,3);
@@ -1352,6 +1411,7 @@ function renderEff(){const rs=effRuns();
   ["April half",paceAt(apr,150)+"/km"],
   ["Runs logged",rs.length]
  ].map(([k,v])=>`<div class="m"><div class="v" style="font-size:15px">${v}</div><div class="k">${k}</div></div>`).join("");
+ renderScatter(rs);
  if(effChart)effChart.destroy();
  effChart=new Chart(document.getElementById("effChart"),{type:"line",
   data:{labels:rs.map(r=>r.d.slice(5)),datasets:[
@@ -1606,6 +1666,50 @@ const RD_PLANS={
           ["21–32 km","9:54","1:48","5:17","148–155"],["32–38 km","10:24","1:02","6:20","152–160"],
           ["38–42.2 km","10:48","0:45","7:05","whatever's left"]]}};
 let rdPlan="B";
+let storyChart;
+function renderShare(){
+ const o=state(), rs=effRuns().filter(r=>r.d>="2026-09-01");
+ const days=Math.max(0,Math.round((RACE-new Date())/DAY));
+ let banked=0;
+ for(let i=0;i<400;i++){const d=new Date(START.getTime()+i*DAY);if(d>TODAY)break;
+  if((o.logs[keyOf(d)]||{}).main)banked+=sessionMins(d)||0;}
+ const longest=rs.length?Math.max(...rs.map(r=>r.km)):0;
+ const best=rs.length?Math.max(...rs.map(effOf)):0;
+ const wp=weekPlan(TODAY);
+ document.getElementById("share").innerHTML=`
+ <div class="card">
+  <h2>📲 Share card <small class="dim">— 16:9</small></h2>
+  <p class="cap">The hero tile in landscape. Screenshot it and crop to the card — redraws from live data each time you open this tab.</p>
+  <div class="storywrap"><div class="story">
+    <div class="stag">TBR Dream Marathon · 14 Feb 2027 · Filinvest City</div>
+    <div class="sleft">
+      <div class="shero">${streak(o)}</div>
+      <div class="ssub">days unbroken<br><span style="opacity:.72;font-weight:600">${days} to the start line · week ${wp.w>=1?wp.w:0}/20</span></div>
+    </div>
+    <div class="schart"><canvas id="storyChart"></canvas></div>
+    <div class="srow">
+      <div class="sbox"><div class="v">${(banked/60).toFixed(0)}h</div><div class="k">banked</div></div>
+      <div class="sbox"><div class="v">${longest.toFixed(1)}</div><div class="k">longest km</div></div>
+      <div class="sbox"><div class="v">${best.toFixed(2)}</div><div class="k">best EF</div></div>
+      <div class="sbox"><div class="v">${rs.length}</div><div class="k">runs logged</div></div>
+    </div>
+  </div></div>
+  <div class="legend">Each dot is a run — heart rate across, pace up. Dashed lines are constant efficiency; climbing one means fitter.</div>
+ </div>`;
+ const el=document.getElementById("storyChart"); if(!el) return;
+ const byM={}; rs.forEach(r=>{const m=r.d.slice(5,7);(byM[m]=byM[m]||[]).push({x:Math.round(+r.hr),y:r.min/r.km});});
+ const sets=[0.70,0.75,0.80].map(ef=>({type:"line",data:isoCurve(ef),
+   borderColor:"rgba(255,255,255,.17)",borderDash:[4,4],borderWidth:1,pointRadius:0,fill:false,tension:.3}));
+ const SC={"09":"#ffffff66","10":"#9fe8dd","11":"#5fd6c4","12":"#ffd45e","01":"#ffb347","02":"#ff8a73"};
+ Object.keys(byM).sort().forEach(m=>sets.push({type:"scatter",data:byM[m],
+   backgroundColor:SC[m]||"#fff",borderColor:"rgba(0,0,0,.22)",borderWidth:1,pointRadius:4.5}));
+ if(storyChart)storyChart.destroy();
+ storyChart=new Chart(el,{data:{datasets:sets},options:{responsive:true,maintainAspectRatio:false,
+  layout:{padding:2},
+  scales:{x:{type:"linear",min:135,max:190,ticks:{color:"#ffffff80",font:{size:8}},grid:{color:"#ffffff12"}},
+          y:{reverse:true,ticks:{color:"#ffffff80",font:{size:8},callback:v=>Math.floor(v)+":"+String(Math.round((v%1)*60)).padStart(2,"0")},grid:{color:"#ffffff12"}}},
+  plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+}
 function renderRaceDay(){
  const P=RD_PLANS[rdPlan];
  const goals=Object.keys(RD_PLANS).map(k=>{const g=RD_PLANS[k];
@@ -1897,11 +2001,11 @@ function renderPlan(){
    `<td><small>${p.bull?"👥 "+p.bull.split(" · ")[0]:""}${p.star?" "+p.star.slice(0,42):""}</small></td>`;
   pb.appendChild(tr)}}
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");
- ["today","recovery","progress","food","runs","plan","cal","raceday","tldr","handbook"].forEach(id=>document.getElementById(id).classList.add("hide"));document.getElementById(t.dataset.t).classList.remove("hide");
+ ["today","recovery","progress","food","runs","plan","cal","share","raceday","tldr","handbook"].forEach(id=>document.getElementById(id).classList.add("hide"));document.getElementById(t.dataset.t).classList.remove("hide");
  const v=t.dataset.t;
  if(v==="recovery")renderRecovery();if(v==="progress")renderProgress();if(v==="food")renderFood();
  if(v==="runs")loadRuns();if(v==="plan")renderPlan();if(v==="cal")renderCal();
- if(v==="tldr")renderTLDR();if(v==="handbook")renderHandbook();if(v==="raceday")renderRaceDay()});
+ if(v==="tldr")renderTLDR();if(v==="handbook")renderHandbook();if(v==="raceday")renderRaceDay();if(v==="share")renderShare()});
 // One-time backfill: completed days, verified against Strava/Garmin. Runs once per device.
 (function(){const o=state();if(o.seeded_bridge1)return;
  ["2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-05","2026-09-06"]
@@ -1930,6 +2034,19 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelect
   .forEach(k=>{o.logs[k]=Object.assign({},o.logs[k],{main:true});});
  o.logs["2026-09-20"].bonus=true;
  o.seeded_bs1=true;S.set(o);})();
+(function(){const o=state();if(o.seeded_d8)return;   // 8 Dec — day 100
+ o.logs["2026-12-08"]=Object.assign({},o.logs["2026-12-08"],{main:true,bonus:true});
+ o.seeded_d8=true;S.set(o);})();
+(function(){const o=state();if(o.seeded_dec2)return;
+ // Verified against Strava 8 Dec 2026: every prescribed day from the programme start
+ // through 7 Dec is accounted for. Dec 5's Bull Session wasn't attended, but the work
+ // was done — the long run moved to Sunday 6 Dec (2h00, 13.37 km, avg HR 144).
+ const a=new Date(2026,8,28), b=new Date(2026,11,7);
+ for(let d=new Date(a); d<=b; d=new Date(d.getTime()+DAY)){
+  const k=keyOf(d); o.logs[k]=Object.assign({},o.logs[k],{main:true});}
+ ["2026-10-04","2026-11-08","2026-11-22","2026-11-29","2026-12-06"]
+   .forEach(k=>{o.logs[k]=Object.assign({},o.logs[k],{bonus:true});});
+ o.seeded_dec2=true;S.set(o);})();
 (function(){const o=state();if(o.seeded_oct_nov)return;
  // Verified against Strava 25 Nov 2026: every prescribed session Sep 28 → Nov 25
  // was completed. 776 min done against 730 planned across the last fortnight.
